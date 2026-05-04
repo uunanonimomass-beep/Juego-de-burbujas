@@ -1,63 +1,66 @@
-// Configuración del Juego
-const gameConfig = {
-    currentTime: 30,
-    currentLevel: 1,
-    requiredPattern: 'X', // Puede ser 'X', 'Square', 'All'
-    score: 0,
-    isGameOver: false
-};
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Juego de Burbujas</title>
+    <style>
+        body { background: #f0f0f0; font-family: sans-serif; text-align: center; }
+        #game-board { 
+            display: grid; 
+            grid-template-columns: repeat(5, 60px); 
+            gap: 10px; 
+            justify-content: center; 
+            margin-top: 20px; 
+        }
+        .bubble { 
+            width: 60px; height: 60px; 
+            background: radial-gradient(circle, #81d4fa, #0288d1); 
+            border-radius: 50%; 
+            cursor: pointer; 
+            box-shadow: 0 4px #01579b;
+        }
+        .bubble.popped { 
+            background: #e0e0e0; 
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.2); 
+            transform: scale(0.95);
+        }
+        #timer-display { font-size: 24px; color: #d32f2f; font-weight: bold; }
+    </style>
+</head>
+<body>
 
-// Referencias a sonidos (Asegúrate de tener estos archivos en tu repo)
-const popSound = new Audio('pop.mp3');
-const winSound = new Audio('win.mp3');
+    <h1>¡Revienta las Burbujas!</h1>
+    <div id="timer-display">Tiempo: 20s</div>
+    <div id="game-board"></div>
 
-// Definición de niveles y patrones
-const levels = [
-    { id: 1, pattern: 'X', time: 20 },
-    { id: 2, pattern: 'Square', time: 15 },
-    { id: 3, pattern: 'All', time: 10 }
-];
+    <script>
+        // Lógica del juego
+        const board = document.getElementById('game-board');
+        const timerDisplay = document.getElementById('timer-display');
+        let timeLeft = 20;
 
-// Función para explotar burbuja
-function popBubble(bubbleElement) {
-    if (bubbleElement.classList.contains('popped') || gameConfig.isGameOver) return;
+        // Crear 25 burbujas (5x5)
+        for (let i = 0; i < 25; i++) {
+            const b = document.createElement('div');
+            b.className = 'bubble';
+            b.onclick = function() {
+                if(!this.classList.contains('popped')) {
+                    this.classList.add('popped');
+                    // Aquí puedes poner el sonido después
+                }
+            };
+            board.appendChild(b);
+        }
 
-    bubbleElement.classList.add('popped');
-    popSound.play(); // Reproduce el sonido de la burbuja
-    
-    checkWinCondition();
-}
-
-// Lógica del Temporizador
-const timerInterval = setInterval(() => {
-    if (gameConfig.currentTime > 0 && !gameConfig.isGameOver) {
-        gameConfig.currentTime--;
-        document.getElementById('timer-display').innerText = `Tiempo: ${gameConfig.currentTime}s`;
-    } else if (gameConfig.currentTime <= 0) {
-        gameOver(false);
-    }
-}, 1000);
-
-// Verificar si el usuario completó el patrón
-function checkWinCondition() {
-    const bubbles = document.querySelectorAll('.bubble');
-    const poppedInPattern = Array.from(bubbles).filter(b => b.dataset.required === 'true' && b.classList.contains('popped'));
-    const totalRequired = Array.from(bubbles).filter(b => b.dataset.required === 'true');
-
-    if (poppedInPattern.length === totalRequired.length) {
-        winLevel();
-    }
-}
-
-function winLevel() {
-    winSound.play();
-    alert("¡Nivel Completado!");
-    // Aquí cargarías el siguiente nivel de tu arreglo 'levels'
-}
-
-function gameOver(victory) {
-    gameConfig.isGameOver = true;
-    clearInterval(timerInterval);
-    alert(victory ? "¡Ganaste!" : "Se acabó el tiempo...");
-}
-      
+        // Cuenta regresiva
+        const countdown = setInterval(() => {
+            timeLeft--;
+            timerDisplay.innerText = `Tiempo: ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                alert("¡Se acabó el tiempo!");
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
