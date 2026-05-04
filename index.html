@@ -1,0 +1,63 @@
+// Configuración del Juego
+const gameConfig = {
+    currentTime: 30,
+    currentLevel: 1,
+    requiredPattern: 'X', // Puede ser 'X', 'Square', 'All'
+    score: 0,
+    isGameOver: false
+};
+
+// Referencias a sonidos (Asegúrate de tener estos archivos en tu repo)
+const popSound = new Audio('pop.mp3');
+const winSound = new Audio('win.mp3');
+
+// Definición de niveles y patrones
+const levels = [
+    { id: 1, pattern: 'X', time: 20 },
+    { id: 2, pattern: 'Square', time: 15 },
+    { id: 3, pattern: 'All', time: 10 }
+];
+
+// Función para explotar burbuja
+function popBubble(bubbleElement) {
+    if (bubbleElement.classList.contains('popped') || gameConfig.isGameOver) return;
+
+    bubbleElement.classList.add('popped');
+    popSound.play(); // Reproduce el sonido de la burbuja
+    
+    checkWinCondition();
+}
+
+// Lógica del Temporizador
+const timerInterval = setInterval(() => {
+    if (gameConfig.currentTime > 0 && !gameConfig.isGameOver) {
+        gameConfig.currentTime--;
+        document.getElementById('timer-display').innerText = `Tiempo: ${gameConfig.currentTime}s`;
+    } else if (gameConfig.currentTime <= 0) {
+        gameOver(false);
+    }
+}, 1000);
+
+// Verificar si el usuario completó el patrón
+function checkWinCondition() {
+    const bubbles = document.querySelectorAll('.bubble');
+    const poppedInPattern = Array.from(bubbles).filter(b => b.dataset.required === 'true' && b.classList.contains('popped'));
+    const totalRequired = Array.from(bubbles).filter(b => b.dataset.required === 'true');
+
+    if (poppedInPattern.length === totalRequired.length) {
+        winLevel();
+    }
+}
+
+function winLevel() {
+    winSound.play();
+    alert("¡Nivel Completado!");
+    // Aquí cargarías el siguiente nivel de tu arreglo 'levels'
+}
+
+function gameOver(victory) {
+    gameConfig.isGameOver = true;
+    clearInterval(timerInterval);
+    alert(victory ? "¡Ganaste!" : "Se acabó el tiempo...");
+}
+      
